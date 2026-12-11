@@ -1,1 +1,2 @@
 echo "Applying Cygwin/Windows specific configs..."
+check_env_bat

@@ -1,4 +1,5 @@
 echo "Applying MinGW specific configs..."
+check_env_bat
 if grep -q "clifton@brave.com" ~/.gitconfig
 then
   echo "Detected Chromium .gitconfig"
@@ -22,5 +23,11 @@ __wt_osc9-9 () {
     printf "\033]9;9;\"%s\"\033\\" "$_win_path"
 }
 
-[ -n "$BASH_VERSION" ] && [ -n "$WT_SESSION" ] && PROMPT_COMMAND="__wt_osc9-9"
+# append to PROMPT_COMMAND (don't overwrite it; .bashrc uses it for history)
+if [ -n "$BASH_VERSION" ] && [ -n "$WT_SESSION" ]; then
+  case "$PROMPT_COMMAND" in
+    *__wt_osc9-9*) ;;
+    *) PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND; }__wt_osc9-9" ;;
+  esac
+fi
 

@@ -19,8 +19,16 @@ HISTCONTROL=ignoreboth
 shopt -s histappend
 
 # for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
-HISTSIZE=1000
-HISTFILESIZE=2000
+HISTSIZE=10000
+HISTFILESIZE=20000
+
+# write each command to the history file right away instead of on exit, so
+# history isn't lost when a terminal tab/window is closed (or killed) and
+# survives multiple tabs open at once. New tabs see commands from all tabs.
+case "$PROMPT_COMMAND" in
+  *"history -a"*) ;;
+  *) PROMPT_COMMAND="history -a${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
+esac
 
 # check the window size after each command and, if necessary,
 # update the values of LINES and COLUMNS.
@@ -83,6 +91,20 @@ shopt -s cdspell
 #-------------------------------------------------------------
 # Platform specific initialization
 #-------------------------------------------------------------
+# Windows: warn if ~/.bat/env.bat (system environment variables) hasn't been
+# run on this machine, or an older version of it was. env.bat sets the marker
+# DOTFILES_ENV_VERSION; keep this number in sync with the one in env.bat.
+# Called from the Windows platform files (.mingw, .cygwin).
+DOTFILES_ENV_EXPECTED=1
+check_env_bat() {
+  local v="${DOTFILES_ENV_VERSION:-}"
+  if [ -z "$v" ]; then
+    echo "WARNING: ~/.bat/env.bat has not been run on this machine (run it from an admin cmd.exe)"
+  elif ! [[ "$v" =~ ^[0-9]+$ ]] || [ "$v" -lt "$DOTFILES_ENV_EXPECTED" ]; then
+    echo "WARNING: ~/.bat/env.bat has changed (version $v, expected $DOTFILES_ENV_EXPECTED); re-run it from an admin cmd.exe"
+  fi
+}
+
 # uname -s values: Darwin, Linux, MINGW64_NT-10.0-xxxx (Git Bash),
 # MSYS_NT-xxxx, CYGWIN_NT-10.0-xxxx
 case "$(uname -s)" in
