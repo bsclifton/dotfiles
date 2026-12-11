@@ -83,23 +83,33 @@ shopt -s cdspell
 #-------------------------------------------------------------
 # Platform specific initialization
 #-------------------------------------------------------------
-is_wsl2=`cat /proc/version | grep "microsoft"`
-if [ "$(uname -s)" == "Darwin" ]; then
-  source ~/.darwin
-elif [[ "$(uname -s)" == *"MINGW64_NT-"* ]]; then
-  source ~/.mingw
-elif [ "$(uname -o)" == "Cygwin" ]; then
-  source ~/.cygwin
-elif [ ! -z "$is_wsl2" ]; then
-  source ~/.wsl2
-else
-  UBUNTU=`grep -i ubuntu /etc/lsb-release | wc -l`
-  if [ "$UBUNTU" != "0" ] ; then
-    source ~/.ubuntu
-  else
-    echo "Specific environment not detected (darwin, mingw, etc)"
-  fi
-fi
+# uname -s values: Darwin, Linux, MINGW64_NT-10.0-xxxx (Git Bash),
+# MSYS_NT-xxxx, CYGWIN_NT-10.0-xxxx
+case "$(uname -s)" in
+  Darwin)
+    source ~/.darwin
+    ;;
+  MINGW*|MSYS*)
+    source ~/.mingw
+    ;;
+  CYGWIN*)
+    source ~/.cygwin
+    ;;
+  Linux)
+    # WSL sets WSL_DISTRO_NAME; /proc/version says "microsoft" (WSL2)
+    # or "Microsoft" (WSL1) as a fallback.
+    if [ -n "$WSL_DISTRO_NAME" ] || grep -qi microsoft /proc/version 2>/dev/null; then
+      source ~/.wsl2
+    elif grep -qiE '^(ID|ID_LIKE)=.*ubuntu' /etc/os-release 2>/dev/null; then
+      source ~/.ubuntu
+    else
+      echo "Linux distribution not detected (expected WSL or Ubuntu)"
+    fi
+    ;;
+  *)
+    echo "Specific environment not detected: $(uname -s)"
+    ;;
+esac
 
 #-------------------------------------------------------------
 # Git
@@ -111,7 +121,7 @@ source ~/.git-prompt.sh
 GIT_PS1_SHOWUPSTREAM="auto"
 #unstaged (*) and staged (+)
 GIT_PS1_SHOWDIRTYSTATE=1
-export GPG_TTY="tty"
+export GPG_TTY=$(tty)
 
 #-------------------------------------------------------------
 # Color definitions
@@ -177,7 +187,7 @@ On_IRed='\[\e[0;101m\]'     # Red
 On_IGreen='\[\e[0;102m\]'   # Green
 On_IYellow='\[\e[0;103m\]'  # Yellow
 On_IBlue='\[\e[0;104m\]'    # Blue
-On_IPurple='\[\e[10;95m\]'  # Purple
+On_IPurple='\[\e[0;105m\]'  # Purple
 On_ICyan='\[\e[0;106m\]'    # Cyan
 On_IWhite='\[\e[0;107m\]'   # White
 
