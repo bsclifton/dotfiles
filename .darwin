@@ -1,7 +1,6 @@
 echo "Applying Mac specific configs..."
 export CLICOLOR=1
 export LSCOLORS="ExGxBxDxCxEgEdxbxgxcxd"
-alias proj="cd ~/Documents/"
 alias clearclip="echo -n '' | pbcopy"
 
 # postgresql
@@ -10,10 +9,6 @@ alias pgstop="brew services stop postgresql"
 
 # brew
 alias brewup="brew update && brew upgrade"
-
-# sccache
-alias sccup="sccache --start-server"
-alias sccdown="sccache --stop-server"
 
 # because I like British voices
 alias say="say -v daniel"
