@@ -229,9 +229,9 @@ if [ -f ~/.rbenv/bin/rbenv ]; then
   alias rbenvi="rbenv install $(rbenv install -l | grep -v - | tail -1)"
 fi
 
-#if [ -f ~/.cargo/bin/cargo ]; then
-#  export PATH="$PATH:$HOME/.cargo/bin/"
-#fi
+if [ -f ~/.cargo/bin/cargo ]; then
+  export PATH="$PATH:$HOME/.cargo/bin/"
+fi
 
 if [ -f ~/.nvm/nvm.sh ]; then
   export NVM_DIR="$HOME/.nvm"
@@ -242,6 +242,13 @@ fi
 #-------------------------------------------------------------
 # Android command line tools
 #-------------------------------------------------------------
+
+# Java
+#if [ -f /usr/lib/jvm/java-1.17.0-openjdk-amd64/bin/java ]; then
+#  echo "Java 1.17 detected; setting JAVA_HOME"
+#  export JAVA_HOME=/usr/lib/jvm/java-1.17.0-openjdk-amd64
+#  export PATH=$PATH:$JAVA_HOME/bin
+#fi
 
 # https://developer.android.com/studio#downloads
 if [ -f ~/cmdline-tools/bin/sdkmanager ]; then

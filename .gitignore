@@ -59,11 +59,14 @@ AzureStorageEmulatorDb*
 /emu
 /go
 /jenkins.ini
+/rbe
 /sccache
 /session-backup
 /ssh
 /depot_tools
 /depot_tools_tmp
+*_keystore
+pgp.*
 
 # Windows
 /source
